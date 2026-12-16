@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>VietProLang Engine - Nàng Xuân</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 30px auto; padding: 0 16px; }
+    .toolbar { margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+    button, select { padding: 8px 14px; font-size: 14px; cursor: pointer; }
+    textarea { width: 100%; font-family: monospace; font-size: 15px; padding: 10px; box-sizing: border-box; }
+    #status { margin-top: 12px; padding: 12px; background: #f0f7ff; border-radius: 6px; font-weight: bold; color: #0b66c3; }
+    .err { background: #fff0f0 !important; color: #c00 !important; }
+  </style>
+</head>
+<body>
+  <h2>VietProLang Keyboard Music Engine</h2>
+
+  <div class="toolbar">
+    <button id="btnPlay">▶ Phát nhạc</button>
+    <button id="btnStop">■ Dừng</button>
+    <button id="btnMidi">⬇ Tải MIDI (.mid)</button>
+    <select id="voiceSel">
+      <option value="piano">Âm sắc: Piano</option>
+      <option value="epiano">Âm sắc: E-Piano</option>
+      <option value="guitar">Âm sắc: Guitar</option>
+    </select>
+  </div>
+
+  <textarea id="scoreBox" rows="8">TITLE: NangXuan
+TEMPO: 78
+METER: 4/4
+
+(3.5) G1/2 L1/2 G1/2 L1.5 G1/2 G1/2 L1/2 M1 K3 (1) 
+H1/2 K1/2 H1/2 K1.5 H1/2 K1/2 H1/2 K1.5 G1/2 G1/2 K1/2 L1 J3 (3.5) 
+G1/2 L1/2 G1/2 L1.5 G1/2 G1/2 L1/2 M1 K3 (1)
+H1/2 K1/2 H1/2 K1.5 H1/2 K1/2 H1/2 K1.5 G1/2 G1/2 K1/2 L1 J3 (4)</textarea>
+
+  <div id="status">Đang kiểm tra file vietlangpro_core.js...</div>
+
+  <!-- Trỏ đúng tên file vietlangpro_core.js của bạn -->
+  <script src="vietlangpro_core.js"></script>
+  <script>
+    const statusDiv = document.getElementById("status");
+    const VPL = window.Vietprolang;
+
+    if (!VPL) {
+      statusDiv.className = "err";
+      statusDiv.textContent = "LỖI: Không tìm thấy file 'vietlangpro_core.js' trong cùng thư mục với demo.html! Hãy kiểm tra lại tên file (coi chừng bị dư đuôi .txt).";
+    } else {
+      statusDiv.textContent = "Đã kết nối thành công vietlangpro_core.js! Bấm '▶ Phát nhạc' (chờ 2.7s đoạn nghỉ (3.5) đầu tiên là đàn vang lên).";
+    }
+
+    let ctx = null, scheduled = [], timers = [];
+
+    function playTone(freq, when, dur, voice) {
+      const osc1 = ctx.createOscillator(), osc2 = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter(), g = ctx.createGain(), g2 = ctx.createGain();
+
+      if (voice === "guitar") {
+        osc1.type = "triangle"; osc2.type = "sawtooth";
+        osc1.frequency.setValueAtTime(freq, when);
+        osc2.frequency.setValueAtTime(freq * 1.0015, when);
+        g2.gain.value = 0.25;
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(Math.min(freq * 9, 5200), when);
+      } else if (voice === "epiano") {
+        osc1.type = "sine"; osc2.type = "square";
+        osc1.frequency.setValueAtTime(freq, when);
+        osc2.frequency.setValueAtTime(freq * 2, when);
+        g2.gain.setValueAtTime(0.14, when);
+        filter.type = "lowpass"; filter.frequency.value = 2400;
+      } else {
+        osc1.type = "triangle"; osc2.type = "sine";
+        osc1.frequency.setValueAtTime(freq, when);
+        osc2.frequency.setValueAtTime(freq * 2, when);
+        g2.gain.setValueAtTime(0.3, when);
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(Math.min(freq * 8, 4200), when);
+      }
+
+      osc1.connect(filter); osc2.connect(g2); g2.connect(filter);
+      filter.connect(g); g.connect(ctx.destination);
+
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.linearRampToValueAtTime(0.25, when + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0008, when + dur + 0.03);
+
+      osc1.start(when); osc2.start(when);
+      osc1.stop(when + dur + 0.05); osc2.stop(when + dur + 0.05);
+      scheduled.push(osc1, osc2);
+    }
+
+    function stopAll() {
+      timers.forEach(clearTimeout); timers = [];
+      scheduled.forEach(o => { try { o.stop(); } catch (e) {} });
+      scheduled = [];
+    }
+
+    document.getElementById("btnPlay").onclick = async () => {
+      if (!VPL) return;
+      stopAll();
+      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+      await ctx.resume();
+
+      const voice = document.getElementById("voiceSel").value;
+      const parsed = VPL.parseMusic(document.getElementById("scoreBox").value);
+      const baseTime = ctx.currentTime + 0.05;
+      let maxEnd = baseTime;
+
+      parsed.notes.forEach((n) => {
+        const start = baseTime + n.startBeat * parsed.beat;
+        const dur = n.staccato ? n.duration * 0.52 : n.duration;
+        const delayMs = Math.max(0, (start - ctx.currentTime) * 1000);
+
+        if (n.isRest) {
+          timers.push(setTimeout(() => {
+            statusDiv.textContent = `Đang đếm nghỉ ${n.raw} (${n.beats} phách)...`;
+          }, delayMs));
+        } else if (n.frequency) {
+          playTone(n.frequency, start, dur, voice);
+          timers.push(setTimeout(() => {
+            statusDiv.textContent = `Đang phát nốt: ${n.raw} (${n.beats} phách)`;
+          }, delayMs));
+        }
+        maxEnd = Math.max(maxEnd, start + n.duration);
+      });
+
+      timers.push(setTimeout(() => {
+        statusDiv.textContent = "Đã phát xong bài: " + parsed.title;
+      }, Math.max(0, (maxEnd - ctx.currentTime) * 1000)));
+    };
+
+    document.getElementById("btnStop").onclick = () => {
+      stopAll();
+      statusDiv.textContent = "Đã dừng phát.";
+    };
+
+    document.getElementById("btnMidi").onclick = () => {
+      if (!VPL) return;
+      const parsed = VPL.parseMusic(document.getElementById("scoreBox").value);
+      const midiBytes = VPL.buildMidi(parsed);
+      VPL.downloadBlob((parsed.title || "NangXuan") + ".mid", new Blob([midiBytes], { type: "audio/midi" }));
+    };
+  </script>
+</body>
+</html>
