@@ -29,6 +29,9 @@
   `;
 
   // Parse text notation into structured note events (Hz, MIDI, beats)
+## License / Bản quyền
+This project is licensed under a **Non-Commercial / All Rights Reserved** license — free for personal and educational use only. Commercial use or redistribution requires written permission from **Quach Van Chuong** ([vietlangpro.com](https://vietlangpro.com)). See the [LICENSE](LICENSE) file for full details.
+
   const parsed = Vietprolang.parseMusic(score);
 
   // Export directly to a standard Type-0 MIDI file (.mid)
