@@ -196,6 +196,11 @@
         font-size: 13px; padding: 7px 12px; border: 1px solid #cbd5e1;
     }
     .samples button:hover { background: #e2e8f0; border-color: var(--primary); }
+    .samples button.vn-sample {
+        background: #f0fdfa;
+        border-color: #5eead4;
+        color: #0f766e;
+    }
     .rules {
         margin-top: 20px; padding: 14px 18px;
         background: #f0fdfa; border-radius: 12px;
@@ -274,12 +279,12 @@
     <div class="notes-display" id="notesDisplay"></div>
 
     <div>
-        <strong style="font-size:14px;">Bài mẫu cơ bản (5 bài):</strong>
+        <strong style="font-size:14px;">Bài mẫu cơ bản (Quốc tế &amp; Việt Nam):</strong>
         <div class="samples">
             <button onclick="loadSample(0)">Twinkle Twinkle</button>
             <button onclick="loadSample(1)">Happy Birthday</button>
             <button onclick="loadSample(2)">Ode to Joy</button>
-            <button onclick="loadSample(3)">Mary Had a Little Lamb</button>
+            <button class="vn-sample" onclick="loadSample(3)">Regret (VN)</button>
             <button onclick="loadSample(4)">C Major Scale</button>
             <button class="pro-btn" onclick="openFullStudio('25+ bài mẫu & Studio hòa âm')">+20 bài khác tại vietlangpro.com</button>
         </div>
@@ -288,7 +293,7 @@
     <div class="rules">
         <h3>📖 Cú pháp VietProLang cơ bản</h3>
         <p>
-            <code>C</code>=Đô4 • <code>D</code>=Rê4 • <code>E</code>=Mi4 • <code>F</code>=Fa4 • <code>G</code>=Son4 • <code>H</code>=La4 • <code>I</code>=Si4 • <code>J</code>=Đô5
+            <code>C</code>=Đô4 • <code>D</code>=Rê4 • <code>E</code>=Mi4 • <code>F</code>=Fa4 • <code>G</code>=Son4 • <code>H</code>=La4 • <code>I</code>=Si4 • <code>J</code>=Đô5 • <code>K</code>–<code>U</code> (quãng cao)
             <br>
             Thời lượng: <code>G1</code> (1 phách) • <code>G1/2</code> (1/2 phách) • <code>G2</code> (2 phách) • <code>R1</code> (nghỉ 1 phách)
         </p>
@@ -319,29 +324,71 @@ const NOTE_FREQS = {
     "E": 329.63, "F": 349.23,
     "g": 369.99, "G": 392.00,
     "H": 440.00, "h": 466.16,
-    "I": 493.88, "J": 523.25
+    "I": 493.88, "J": 523.25,
+    "k": 554.37, "K": 587.33,
+    "l": 622.25, "L": 659.25,
+    "M": 698.46, "m": 739.99,
+    "N": 783.99, "o": 783.99, "O": 830.61,
+    "P": 880.00, "Q": 932.33,
+    "R": 987.77, "S": 1046.50,
+    "T": 1108.73, "U": 1174.66
 };
 
 const SAMPLES = [
     {
         name: "Twinkle Twinkle",
-        code: "TITLE: Twinkle Twinkle Little Star\nTEMPO: 100\nMETER: 4/4\nC1 C1 G1 G1 H1 H1 G2\nF1 F1 E1 E1 D1 D1 C2"
+        code: `TITLE: Twinkle Twinkle Little Star
+TEMPO: 100
+METER: 4/4
+C1 C1 G1 G1 H1 H1 G2
+F1 F1 E1 E1 D1 D1 C2`
     },
     {
         name: "Happy Birthday",
-        code: "TITLE: Happy Birthday\nTEMPO: 100\nMETER: 3/4\nC1/2 C1/2 D1 C1 F1 E2\nC1/2 C1/2 D1 C1 G1 F2"
+        code: `TITLE: Happy Birthday
+TEMPO: 100
+METER: 3/4
+C1/2 C1/2 D1 C1 F1 E2
+C1/2 C1/2 D1 C1 G1 F2`
     },
     {
         name: "Ode to Joy",
-        code: "TITLE: Ode to Joy\nTEMPO: 100\nMETER: 4/4\nE1 E1 F1 G1 G1 F1 E1 D1\nC1 C1 D1 E1 E1.5 D1/2 D2"
+        code: `TITLE: Ode to Joy
+TEMPO: 100
+METER: 4/4
+E1 E1 F1 G1 G1 F1 E1 D1
+C1 C1 D1 E1 E1.5 D1/2 D2`
     },
     {
-        name: "Mary Had a Little Lamb",
-        code: "TITLE: Mary Had a Little Lamb\nTEMPO: 110\nMETER: 4/4\nE1 D1 C1 D1 E1 E1 E2\nD1 D1 D2 E1 G1 G2"
+        name: "Regret (VN)",
+        code: `TITLE: Regret
+TEMPO: 100
+METER: 4/4
+
+L1/2 L1/2 Q1 P1/2 O1/2 P1
+L1/2 L1/2 P1 O1/2 N1/2 O1
+M1/2 K1/2 O1 M1/2 K1/2 L1
+O1/2 L1/2 P1 O1/2 o1/2 O1
+M1 L1 J1 H1 | o2 O2
+
+L1/2 L1/2 L1/2 O1 J1/2 K1/2 K1/2 L1/2 K2
+I1/2 J1/2 K1/2 G1 J1/2 K1/2 L4
+L1/2 L1/2 L1/2 O1 J1/2 K1/2 K1/2 L1/2 I2
+I1/2 K1/2 M1/2 I1 L1/2 O1/2 O4
+
+L1/2 L1/2 Q1 P1/2 O1/2 P1
+L1/2 L1/2 P1 O1/2 N1/2 O1
+M1/2 K1/2 O1 M1/2 K1/2 L1
+O1/2 L1/2 P1 O1/2 o1/2 O1
+M1 L1 J1 H1 [TO CODA] | o2 O2`
     },
     {
         name: "C Major Scale",
-        code: "TITLE: C Major Scale\nTEMPO: 90\nMETER: 4/4\nC1 D1 E1 F1 G1 H1 I1 J2\nJ1 I1 H1 G1 F1 E1 D1 C2"
+        code: `TITLE: C Major Scale
+TEMPO: 90
+METER: 4/4
+C1 D1 E1 F1 G1 H1 I1 J2
+J1 I1 H1 G1 F1 E1 D1 C2`
     }
 ];
 
@@ -388,10 +435,15 @@ function loadSample(i) {
 function parseBasic(text) {
     const bpm = parseFloat((text.match(/TEMPO\s*:\s*(\d+)/i) || [])[1]) || 100;
     const beat = 60 / bpm;
-    const body = text.split("\n").filter(l => {
-        const s = l.trim();
-        return s && !s.startsWith("TITLE") && !s.startsWith("TEMPO") && !s.startsWith("METER") && !s.startsWith("#");
-    }).join(" ");
+    const body = text
+        .replace(/\[.*?\]/g, " ")
+        .replace(/\|/g, " ")
+        .split("\n")
+        .filter(l => {
+            const s = l.trim();
+            return s && !s.startsWith("TITLE") && !s.startsWith("TEMPO") && !s.startsWith("METER") && !s.startsWith("#");
+        })
+        .join(" ");
     const tokens = body.trim().split(/\s+/).filter(Boolean);
     const notes = [];
     tokens.forEach(tok => {
@@ -401,7 +453,7 @@ function parseBasic(text) {
             notes.push({ raw: tok, isRest: true, duration: b * beat });
             return;
         }
-        const m = tok.match(/^([A-Ja-g])(\d+(?:\.\d+)?(?:\/\d+)?)$/);
+        const m = tok.match(/^([A-Ua-u])(\d+(?:\.\d+)?(?:\/\d+)?)$/);
         if (m && NOTE_FREQS[m[1]]) {
             const b = m[2].includes("/") ? eval(m[2]) : parseFloat(m[2]);
             notes.push({ raw: tok, isRest: false, freq: NOTE_FREQS[m[1]], duration: b * beat });
@@ -428,7 +480,7 @@ function togglePlay() {
     parseHeaders();
     const notes = parseBasic(document.getElementById("musicCode").value);
     if (!notes.length) {
-        document.getElementById("statusText").textContent = "Không tìm thấy nốt hợp lệ (hỗ trợ A–J trong bản Lite).";
+        document.getElementById("statusText").textContent = "Không tìm thấy nốt hợp lệ (hỗ trợ A–U trong bản Lite).";
         return;
     }
     const box = document.getElementById("notesDisplay");
