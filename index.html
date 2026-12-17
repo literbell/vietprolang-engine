@@ -1,146 +1,518 @@
 <!DOCTYPE html>
+<!--
+  VietProLang Music Player — Lite Demo (Community Edition)
+  Copyright (c) 2026 Quach Van Chuong (https://vietlangpro.com)
+  License: Non-Commercial / All Rights Reserved (see LICENSE file on GitHub)
+  Full Studio (Bolero, Ballad, Slow Rock, Bossa Nova, Pop arranger, Mixing, PDF/MP3/WAV export):
+  https://vietlangpro.com
+-->
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <title>VietProLang Engine - Nàng Xuân</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 760px; margin: 30px auto; padding: 0 16px; }
-    .toolbar { margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
-    button, select { padding: 8px 14px; font-size: 14px; cursor: pointer; }
-    textarea { width: 100%; font-family: monospace; font-size: 15px; padding: 10px; box-sizing: border-box; }
-    #status { margin-top: 12px; padding: 12px; background: #f0f7ff; border-radius: 6px; font-weight: bold; color: #0b66c3; }
-    .err { background: #fff0f0 !important; color: #c00 !important; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VietProLang Music Player — Lite Demo</title>
+<meta name="description" content="Soạn nhạc bằng bàn phím với ngôn ngữ ký âm VietProLang — Bản chạy thử cơ bản. Phiên bản Studio đầy đủ tại vietlangpro.com">
+<style>
+    :root {
+        --primary: #0d9488;
+        --primary-dark: #0f766e;
+        --danger: #e11d48;
+        --card: #ffffff;
+        --text: #134e4a;
+        --border: #99f6e4;
+        --highlight: #fef08a;
+    }
+    * { box-sizing: border-box; }
+    body {
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        background: linear-gradient(135deg, #f0fdfa 0%, #ccfbf1 100%);
+        margin: 0;
+        padding: 16px;
+        color: var(--text);
+        min-height: 100vh;
+    }
+    .container {
+        max-width: 860px;
+        margin: 0 auto;
+        background: var(--card);
+        padding: 24px;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(13, 148, 136, 0.15);
+    }
+    h1 {
+        text-align: center;
+        color: var(--primary-dark);
+        margin: 0 0 6px 0;
+        font-size: 1.7rem;
+    }
+    .subtitle {
+        text-align: center;
+        color: #64748b;
+        margin: 0 0 16px 0;
+        font-size: 0.95rem;
+    }
+    .studio-banner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+        color: #ffffff;
+        padding: 12px 16px;
+        border-radius: 10px;
+        margin-bottom: 16px;
+        font-size: 0.92rem;
+    }
+    .studio-banner a {
+        background: #ffffff;
+        color: #0f766e;
+        text-decoration: none;
+        font-weight: 700;
+        padding: 8px 16px;
+        border-radius: 8px;
+        white-space: nowrap;
+    }
+    .info-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 14px;
+        padding: 10px 14px;
+        background: #f0fdfa;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        font-size: 0.95rem;
+    }
+    textarea {
+        width: 100%;
+        height: 170px;
+        padding: 14px;
+        font-family: 'Cascadia Code', 'Consolas', monospace;
+        font-size: 16px;
+        line-height: 1.55;
+        border: 2px solid var(--border);
+        border-radius: 10px;
+        resize: vertical;
+        background: #fafafa;
+    }
+    textarea:focus {
+        outline: none;
+        border-color: var(--primary);
+        background: #fff;
+    }
+    .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin: 14px 0;
+    }
+    button {
+        font-size: 14px;
+        font-weight: 600;
+        padding: 10px 16px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    button:active { transform: scale(0.97); }
+    #playBtn { background: var(--primary); color: white; }
+    #playBtn:hover { background: var(--primary-dark); }
+    #stopBtn { background: var(--danger); color: white; }
+    .pro-btn {
+        background: #f1f5f9;
+        color: #475569;
+        border: 1px dashed #94a3b8;
+    }
+    .pro-btn:hover { background: #e2e8f0; }
+    .control-group {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+    }
+    select, input[type="range"] { cursor: pointer; }
+    select {
+        padding: 7px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: white;
+    }
+    input[type="range"] { width: 90px; accent-color: var(--primary); }
+    .metronome-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin: 8px 0 12px;
+        padding: 10px 14px;
+        background: #f8fafc;
+        border-radius: 10px;
+        border: 1px solid #e2e8f0;
+    }
+    #metroBtn { background: #6366f1; color: white; font-size: 13px; padding: 8px 14px; }
+    #metroBtn.active { background: #dc2626; }
+    .metro-visual { display: flex; gap: 6px; }
+    .metro-dot {
+        width: 12px; height: 12px; border-radius: 50%;
+        background: #cbd5e1; transition: all 0.1s;
+    }
+    .metro-dot.beat { background: #6366f1; transform: scale(1.25); }
+    .metro-dot.downbeat { background: #e11d48; transform: scale(1.35); }
+    .progress-container {
+        margin: 10px 0 6px;
+        background: #e2e8f0;
+        border-radius: 6px;
+        height: 8px;
+        overflow: hidden;
+    }
+    #progressBar {
+        height: 100%; width: 0%;
+        background: linear-gradient(90deg, var(--primary), #2dd4bf);
+        transition: width 0.1s linear;
+    }
+    .status { font-size: 13px; color: #64748b; margin-bottom: 12px; min-height: 18px; }
+    .notes-display {
+        display: flex; flex-wrap: wrap; gap: 6px;
+        margin: 10px 0 18px; padding: 12px;
+        background: #f8fafc; border-radius: 10px;
+        border: 1px solid #e2e8f0; min-height: 46px; max-height: 130px; overflow-y: auto;
+    }
+    .note-chip {
+        padding: 4px 10px; border-radius: 6px;
+        font-family: monospace; font-size: 14px; font-weight: 600;
+        background: #e0f2fe; color: #0369a1;
+    }
+    .note-chip.rest { background: #e0e7ff; color: #4338ca; }
+    .note-chip.active { background: var(--highlight); color: #854d0e; transform: scale(1.1); }
+    .note-chip.played { opacity: 0.45; }
+    .samples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .samples button {
+        background: #f1f5f9; color: var(--text);
+        font-size: 13px; padding: 7px 12px; border: 1px solid #cbd5e1;
+    }
+    .samples button:hover { background: #e2e8f0; border-color: var(--primary); }
+    .rules {
+        margin-top: 20px; padding: 14px 18px;
+        background: #f0fdfa; border-radius: 12px;
+        border: 1px solid var(--border); font-size: 14px; line-height: 1.6;
+    }
+    .rules h3 { margin: 0 0 8px 0; color: var(--primary-dark); }
+    .rules code { background: #ccfbf1; padding: 2px 6px; border-radius: 4px; font-size: 13px; }
+    .footer {
+        text-align: center; margin-top: 20px; padding-top: 14px;
+        border-top: 1px solid #e2e8f0; font-size: 12.5px; color: #64748b; line-height: 1.6;
+    }
+    .footer a { color: var(--primary-dark); font-weight: 600; text-decoration: none; }
+    @media (max-width: 640px) {
+        .controls { flex-direction: column; align-items: stretch; }
+        button { justify-content: center; }
+        .studio-banner { flex-direction: column; text-align: center; }
+    }
+</style>
 </head>
 <body>
-  <h2>VietProLang Keyboard Music Engine</h2>
+<div class="container">
+    <h1>🎵 VietProLang Music Player</h1>
+    <p class="subtitle">Bản chạy thử cơ bản (Lite Demo) • Gõ phím soạn giai điệu ngay trên trình duyệt</p>
 
-  <div class="toolbar">
-    <button id="btnPlay">▶ Phát nhạc</button>
-    <button id="btnStop">■ Dừng</button>
-    <button id="btnMidi">⬇ Tải MIDI (.mid)</button>
-    <select id="voiceSel">
-      <option value="piano">Âm sắc: Piano</option>
-      <option value="epiano">Âm sắc: E-Piano</option>
-      <option value="guitar">Âm sắc: Guitar</option>
-    </select>
-  </div>
+    <div class="studio-banner">
+        <span>✨ Cần <strong>Hòa âm (Bolero, Ballad, Bossa Nova, Pop)</strong>, <strong>Luyến (~)</strong>, <strong>Xuất PDF &amp; MP3/WAV</strong>?</span>
+        <a href="https://vietlangpro.com" target="_blank" rel="noopener">Mở vietlangpro.com →</a>
+    </div>
 
-  <textarea id="scoreBox" rows="8">TITLE: NangXuan
-TEMPO: 78
-METER: 4/4
+    <div class="info-bar">
+        <span>📄 <strong id="songTitle">—</strong></span>
+        <span>⏱️ Tempo: <strong id="songTempo">100</strong> BPM</span>
+        <span>🎼 Meter: <strong id="songMeter">4/4</strong></span>
+    </div>
 
-(3.5) G1/2 L1/2 G1/2 L1.5 G1/2 G1/2 L1/2 M1 K3 (1) 
-H1/2 K1/2 H1/2 K1.5 H1/2 K1/2 H1/2 K1.5 G1/2 G1/2 K1/2 L1 J3 (3.5) 
-G1/2 L1/2 G1/2 L1.5 G1/2 G1/2 L1/2 M1 K3 (1)
-H1/2 K1/2 H1/2 K1.5 H1/2 K1/2 H1/2 K1.5 G1/2 G1/2 K1/2 L1 J3 (4)</textarea>
+    <textarea id="musicCode" spellcheck="false" placeholder="Nhập mã nhạc VietProLang tại đây..."></textarea>
 
-  <div id="status">Đang kiểm tra file vietlangpro_core.js...</div>
+    <div class="controls">
+        <button id="playBtn" onclick="togglePlay()">▶ PLAY</button>
+        <button id="stopBtn" onclick="stopMusic()">■ STOP</button>
+        <button class="pro-btn" onclick="openFullStudio('Xuất PDF khuông nhạc khóa Sol')">🔒 Xuất PDF</button>
+        <button class="pro-btn" onclick="openFullStudio('Đệm nhạc Bolero / Ballad / Bossa Nova')">🔒 Đệm nhạc</button>
 
-  <!-- Trỏ đúng tên file vietlangpro_core.js của bạn -->
-  <script src="vietlangpro_core.js"></script>
-  <script>
-    const statusDiv = document.getElementById("status");
-    const VPL = window.Vietprolang;
+        <div class="control-group">
+            <label>🔊</label>
+            <input type="range" id="volumeSlider" min="0" max="100" value="70">
+            <span id="volumeValue">70%</span>
+        </div>
 
-    if (!VPL) {
-      statusDiv.className = "err";
-      statusDiv.textContent = "LỖI: Không tìm thấy file 'vietlangpro_core.js' trong cùng thư mục với demo.html! Hãy kiểm tra lại tên file (coi chừng bị dư đuôi .txt).";
-    } else {
-      statusDiv.textContent = "Đã kết nối thành công vietlangpro_core.js! Bấm '▶ Phát nhạc' (chờ 2.7s đoạn nghỉ (3.5) đầu tiên là đàn vang lên).";
+        <div class="control-group">
+            <label>Sóng:</label>
+            <select id="waveSelect">
+                <option value="sine">Sine (mềm)</option>
+                <option value="triangle">Triangle</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="metronome-bar">
+        <button id="metroBtn" onclick="toggleMetronome()">♩ METRONOME</button>
+        <div class="control-group">
+            <label>BPM:</label>
+            <input type="number" id="metroBpm" min="40" max="240" value="100" style="width:60px; padding:5px; border-radius:6px; border:1px solid var(--border);">
+        </div>
+        <div class="metro-visual">
+            <span class="metro-dot" id="dot0"></span>
+            <span class="metro-dot" id="dot1"></span>
+            <span class="metro-dot" id="dot2"></span>
+            <span class="metro-dot" id="dot3"></span>
+        </div>
+    </div>
+
+    <div class="progress-container"><div id="progressBar"></div></div>
+    <div class="status" id="statusText">Sẵn sàng. Nhấn PLAY hoặc phím Space.</div>
+
+    <div class="notes-display" id="notesDisplay"></div>
+
+    <div>
+        <strong style="font-size:14px;">Bài mẫu cơ bản (5 bài):</strong>
+        <div class="samples">
+            <button onclick="loadSample(0)">Twinkle Twinkle</button>
+            <button onclick="loadSample(1)">Happy Birthday</button>
+            <button onclick="loadSample(2)">Ode to Joy</button>
+            <button onclick="loadSample(3)">Mary Had a Little Lamb</button>
+            <button onclick="loadSample(4)">C Major Scale</button>
+            <button class="pro-btn" onclick="openFullStudio('25+ bài mẫu & Studio hòa âm')">+20 bài khác tại vietlangpro.com</button>
+        </div>
+    </div>
+
+    <div class="rules">
+        <h3>📖 Cú pháp VietProLang cơ bản</h3>
+        <p>
+            <code>C</code>=Đô4 • <code>D</code>=Rê4 • <code>E</code>=Mi4 • <code>F</code>=Fa4 • <code>G</code>=Son4 • <code>H</code>=La4 • <code>I</code>=Si4 • <code>J</code>=Đô5
+            <br>
+            Thời lượng: <code>G1</code> (1 phách) • <code>G1/2</code> (1/2 phách) • <code>G2</code> (2 phách) • <code>R1</code> (nghỉ 1 phách)
+        </p>
+        <p style="font-size:13px; color:#475569; margin:0;">
+            Các tính năng nâng cao (luyến legato <code>~</code>, mở rộng quãng tám, 6+ điệu đệm, xuất PDF/MP3/WAV) chỉ có trên <strong><a href="https://vietlangpro.com" target="_blank" rel="noopener" style="color:#0f766e;">vietlangpro.com</a></strong>.
+        </p>
+    </div>
+
+    <div class="footer">
+        <strong>VietProLang Lite Demo</strong> • Space = Play/Stop • M = Metronome<br>
+        Copyright &copy; 2026 <strong>Quach Van Chuong</strong> — Non-Commercial / All Rights Reserved<br>
+        <a href="https://vietlangpro.com" target="_blank" rel="noopener">vietlangpro.com</a> •
+        <a href="https://github.com/quachchuong/vietprolang_engine/blob/main/LICENSE" target="_blank" rel="noopener">LICENSE</a>
+    </div>
+</div>
+
+<script>
+/*!
+ * VietProLang Lite Demo
+ * Copyright (c) 2026 Quach Van Chuong (https://vietlangpro.com)
+ * License: Non-Commercial / All Rights Reserved
+ */
+const NOTE_FREQS = {
+    "A": 220.00, "a": 207.65,
+    "B": 246.94, "b": 233.08,
+    "C": 261.63, "d": 277.18,
+    "D": 293.66, "e": 311.13,
+    "E": 329.63, "F": 349.23,
+    "g": 369.99, "G": 392.00,
+    "H": 440.00, "h": 466.16,
+    "I": 493.88, "J": 523.25
+};
+
+const SAMPLES = [
+    {
+        name: "Twinkle Twinkle",
+        code: "TITLE: Twinkle Twinkle Little Star\nTEMPO: 100\nMETER: 4/4\nC1 C1 G1 G1 H1 H1 G2\nF1 F1 E1 E1 D1 D1 C2"
+    },
+    {
+        name: "Happy Birthday",
+        code: "TITLE: Happy Birthday\nTEMPO: 100\nMETER: 3/4\nC1/2 C1/2 D1 C1 F1 E2\nC1/2 C1/2 D1 C1 G1 F2"
+    },
+    {
+        name: "Ode to Joy",
+        code: "TITLE: Ode to Joy\nTEMPO: 100\nMETER: 4/4\nE1 E1 F1 G1 G1 F1 E1 D1\nC1 C1 D1 E1 E1.5 D1/2 D2"
+    },
+    {
+        name: "Mary Had a Little Lamb",
+        code: "TITLE: Mary Had a Little Lamb\nTEMPO: 110\nMETER: 4/4\nE1 D1 C1 D1 E1 E1 E2\nD1 D1 D2 E1 G1 G2"
+    },
+    {
+        name: "C Major Scale",
+        code: "TITLE: C Major Scale\nTEMPO: 90\nMETER: 4/4\nC1 D1 E1 F1 G1 H1 I1 J2\nJ1 I1 H1 G1 F1 E1 D1 C2"
     }
+];
 
-    let ctx = null, scheduled = [], timers = [];
+let audioCtx = null, masterGain = null, oscs = [], isPlaying = false, animId = null;
+let metroRunning = false, metroTimer = null, metroBeat = 0;
 
-    function playTone(freq, when, dur, voice) {
-      const osc1 = ctx.createOscillator(), osc2 = ctx.createOscillator();
-      const filter = ctx.createBiquadFilter(), g = ctx.createGain(), g2 = ctx.createGain();
-
-      if (voice === "guitar") {
-        osc1.type = "triangle"; osc2.type = "sawtooth";
-        osc1.frequency.setValueAtTime(freq, when);
-        osc2.frequency.setValueAtTime(freq * 1.0015, when);
-        g2.gain.value = 0.25;
-        filter.type = "lowpass";
-        filter.frequency.setValueAtTime(Math.min(freq * 9, 5200), when);
-      } else if (voice === "epiano") {
-        osc1.type = "sine"; osc2.type = "square";
-        osc1.frequency.setValueAtTime(freq, when);
-        osc2.frequency.setValueAtTime(freq * 2, when);
-        g2.gain.setValueAtTime(0.14, when);
-        filter.type = "lowpass"; filter.frequency.value = 2400;
-      } else {
-        osc1.type = "triangle"; osc2.type = "sine";
-        osc1.frequency.setValueAtTime(freq, when);
-        osc2.frequency.setValueAtTime(freq * 2, when);
-        g2.gain.setValueAtTime(0.3, when);
-        filter.type = "lowpass";
-        filter.frequency.setValueAtTime(Math.min(freq * 8, 4200), when);
-      }
-
-      osc1.connect(filter); osc2.connect(g2); g2.connect(filter);
-      filter.connect(g); g.connect(ctx.destination);
-
-      g.gain.setValueAtTime(0.0001, when);
-      g.gain.linearRampToValueAtTime(0.25, when + 0.01);
-      g.gain.exponentialRampToValueAtTime(0.0008, when + dur + 0.03);
-
-      osc1.start(when); osc2.start(when);
-      osc1.stop(when + dur + 0.05); osc2.stop(when + dur + 0.05);
-      scheduled.push(osc1, osc2);
+function ensureAudio() {
+    if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = document.getElementById("volumeSlider").value / 100 * 0.45;
+        masterGain.connect(audioCtx.destination);
     }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+}
 
-    function stopAll() {
-      timers.forEach(clearTimeout); timers = [];
-      scheduled.forEach(o => { try { o.stop(); } catch (e) {} });
-      scheduled = [];
+function openFullStudio(feature) {
+    if (confirm("Tính năng \"" + feature + "\" có trong phiên bản đầy đủ tại vietlangpro.com.\nBạn có muốn mở vietlangpro.com ngay bây giờ?")) {
+        window.open("https://vietlangpro.com", "_blank", "noopener");
     }
+}
 
-    document.getElementById("btnPlay").onclick = async () => {
-      if (!VPL) return;
-      stopAll();
-      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
-      await ctx.resume();
+document.getElementById("volumeSlider").addEventListener("input", e => {
+    document.getElementById("volumeValue").textContent = e.target.value + "%";
+    if (masterGain) masterGain.gain.value = e.target.value / 100 * 0.45;
+});
 
-      const voice = document.getElementById("voiceSel").value;
-      const parsed = VPL.parseMusic(document.getElementById("scoreBox").value);
-      const baseTime = ctx.currentTime + 0.05;
-      let maxEnd = baseTime;
+function parseHeaders() {
+    const t = document.getElementById("musicCode").value;
+    document.getElementById("songTitle").textContent = (t.match(/TITLE\s*:\s*(.+)/i) || [])[1]?.trim() || "Không có tiêu đề";
+    const bpm = (t.match(/TEMPO\s*:\s*(\d+)/i) || [])[1] || "100";
+    document.getElementById("songTempo").textContent = bpm;
+    document.getElementById("metroBpm").value = bpm;
+    document.getElementById("songMeter").textContent = (t.match(/METER\s*:\s*([\d/]+)/i) || [])[1] || "4/4";
+}
 
-      parsed.notes.forEach((n) => {
-        const start = baseTime + n.startBeat * parsed.beat;
-        const dur = n.staccato ? n.duration * 0.52 : n.duration;
-        const delayMs = Math.max(0, (start - ctx.currentTime) * 1000);
+function loadSample(i) {
+    document.getElementById("musicCode").value = SAMPLES[i].code;
+    parseHeaders();
+    document.getElementById("notesDisplay").innerHTML = "";
+    document.getElementById("statusText").textContent = "Đã tải bài: " + SAMPLES[i].name;
+}
 
-        if (n.isRest) {
-          timers.push(setTimeout(() => {
-            statusDiv.textContent = `Đang đếm nghỉ ${n.raw} (${n.beats} phách)...`;
-          }, delayMs));
-        } else if (n.frequency) {
-          playTone(n.frequency, start, dur, voice);
-          timers.push(setTimeout(() => {
-            statusDiv.textContent = `Đang phát nốt: ${n.raw} (${n.beats} phách)`;
-          }, delayMs));
+function parseBasic(text) {
+    const bpm = parseFloat((text.match(/TEMPO\s*:\s*(\d+)/i) || [])[1]) || 100;
+    const beat = 60 / bpm;
+    const body = text.split("\n").filter(l => {
+        const s = l.trim();
+        return s && !s.startsWith("TITLE") && !s.startsWith("TEMPO") && !s.startsWith("METER") && !s.startsWith("#");
+    }).join(" ");
+    const tokens = body.trim().split(/\s+/).filter(Boolean);
+    const notes = [];
+    tokens.forEach(tok => {
+        const r = tok.match(/^([Rr]|-)(\d+(?:\.\d+)?(?:\/\d+)?)$/);
+        if (r) {
+            const b = r[2].includes("/") ? eval(r[2]) : parseFloat(r[2]);
+            notes.push({ raw: tok, isRest: true, duration: b * beat });
+            return;
         }
-        maxEnd = Math.max(maxEnd, start + n.duration);
-      });
+        const m = tok.match(/^([A-Ja-g])(\d+(?:\.\d+)?(?:\/\d+)?)$/);
+        if (m && NOTE_FREQS[m[1]]) {
+            const b = m[2].includes("/") ? eval(m[2]) : parseFloat(m[2]);
+            notes.push({ raw: tok, isRest: false, freq: NOTE_FREQS[m[1]], duration: b * beat });
+        }
+    });
+    return notes;
+}
 
-      timers.push(setTimeout(() => {
-        statusDiv.textContent = "Đã phát xong bài: " + parsed.title;
-      }, Math.max(0, (maxEnd - ctx.currentTime) * 1000)));
-    };
+function stopMusic() {
+    isPlaying = false;
+    document.getElementById("playBtn").textContent = "▶ PLAY";
+    oscs.forEach(o => { try { o.stop(); } catch (_) {} });
+    oscs = [];
+    if (animId) cancelAnimationFrame(animId);
+    document.getElementById("progressBar").style.width = "0%";
+    document.querySelectorAll(".note-chip").forEach(c => c.classList.remove("active", "played"));
+    document.getElementById("statusText").textContent = "Đã dừng.";
+}
 
-    document.getElementById("btnStop").onclick = () => {
-      stopAll();
-      statusDiv.textContent = "Đã dừng phát.";
-    };
+function togglePlay() {
+    if (isPlaying) { stopMusic(); return; }
+    stopMusic();
+    ensureAudio();
+    parseHeaders();
+    const notes = parseBasic(document.getElementById("musicCode").value);
+    if (!notes.length) {
+        document.getElementById("statusText").textContent = "Không tìm thấy nốt hợp lệ (hỗ trợ A–J trong bản Lite).";
+        return;
+    }
+    const box = document.getElementById("notesDisplay");
+    box.innerHTML = notes.map((n, i) => `<span id="chip-${i}" class="note-chip ${n.isRest ? 'rest' : ''}">${n.raw}</span>`).join("");
 
-    document.getElementById("btnMidi").onclick = () => {
-      if (!VPL) return;
-      const parsed = VPL.parseMusic(document.getElementById("scoreBox").value);
-      const midiBytes = VPL.buildMidi(parsed);
-      VPL.downloadBlob((parsed.title || "NangXuan") + ".mid", new Blob([midiBytes], { type: "audio/midi" }));
-    };
-  </script>
+    isPlaying = true;
+    document.getElementById("playBtn").textContent = "■ STOP";
+    document.getElementById("statusText").textContent = "Đang phát giai điệu...";
+
+    const start = audioCtx.currentTime + 0.05;
+    let cur = start, total = 0;
+    const sched = [];
+    notes.forEach((n, i) => {
+        sched.push({ start: cur, end: cur + n.duration, i });
+        if (!n.isRest) {
+            const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+            osc.type = document.getElementById("waveSelect").value;
+            osc.frequency.setValueAtTime(n.freq, cur);
+            g.gain.setValueAtTime(0.0001, cur);
+            g.gain.exponentialRampToValueAtTime(0.65, cur + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.0001, cur + n.duration);
+            osc.connect(g); g.connect(masterGain);
+            osc.start(cur); osc.stop(cur + n.duration + 0.02);
+            oscs.push(osc);
+        }
+        cur += n.duration; total += n.duration;
+    });
+
+    function tick() {
+        if (!isPlaying) return;
+        const t = audioCtx.currentTime;
+        document.getElementById("progressBar").style.width = Math.min(100, ((t - start) / total) * 100) + "%";
+        sched.forEach(s => {
+            const el = document.getElementById("chip-" + s.i);
+            if (!el) return;
+            if (t >= s.start && t < s.end) el.classList.add("active");
+            else el.classList.remove("active");
+            if (t >= s.end) el.classList.add("played");
+        });
+        if (t < cur + 0.05) animId = requestAnimationFrame(tick);
+        else { isPlaying = false; document.getElementById("playBtn").textContent = "▶ PLAY"; document.getElementById("statusText").textContent = "Hoàn thành!"; }
+    }
+    tick();
+}
+
+function toggleMetronome() {
+    if (metroRunning) {
+        metroRunning = false;
+        clearTimeout(metroTimer);
+        document.getElementById("metroBtn").classList.remove("active");
+        document.getElementById("metroBtn").textContent = "♩ METRONOME";
+        return;
+    }
+    ensureAudio();
+    metroRunning = true; metroBeat = 0;
+    document.getElementById("metroBtn").classList.add("active");
+    document.getElementById("metroBtn").textContent = "■ STOP METRO";
+    (function loop() {
+        if (!metroRunning) return;
+        const bpm = parseInt(document.getElementById("metroBpm").value) || 100;
+        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.frequency.value = metroBeat === 0 ? 1200 : 800;
+        osc.type = "square";
+        g.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(metroBeat === 0 ? 0.3 : 0.15, audioCtx.currentTime + 0.005);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.07);
+        osc.connect(g); g.connect(masterGain);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.08);
+        for (let i = 0; i < 4; i++) {
+            const d = document.getElementById("dot" + i);
+            d.className = "metro-dot" + (i === metroBeat ? (i === 0 ? " downbeat" : " beat") : "");
+        }
+        metroBeat = (metroBeat + 1) % 4;
+        metroTimer = setTimeout(loop, (60 / bpm) * 1000);
+    })();
+}
+
+document.addEventListener("keydown", e => {
+    if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT") return;
+    if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+    if (e.code === "KeyM") { e.preventDefault(); toggleMetronome(); }
+});
+
+loadSample(0);
+</script>
 </body>
 </html>
