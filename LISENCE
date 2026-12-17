@@ -1,21 +1,44 @@
 MIT License
 
+VietProLang Engine License (Non-Commercial / All Rights Reserved)
 Copyright (c) 2026 Quach Van Chuong (vietlangpro.com)
+All rights reserved.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+1. PERMITTED USE (Non-Commercial Only)
+Permission is granted to individuals and educational institutions to view,
+run, and test this software solely for personal, non-commercial, and
+educational purposes, provided that this copyright notice and attribution
+to Quach Van Chuong and https://vietlangpro.com are retained in full.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+2. PROHIBITED USE
+Without prior written permission from the copyright holder, you may NOT:
+  a) Use this software, or any derivative work based on it, for any
+     commercial purpose (including paid apps, SaaS, monetized websites,
+     client projects, or resale).
+  b) Redistribute, sublicense, or republish this source code (in whole
+     or in part) as your own product or open-source package.
+  c) Remove or alter the original copyright notice or attribution links.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+3. COMMERCIAL LICENSING
+For commercial licensing, integration permissions, or business inquiries,
+please contact the author through https://vietlangpro.com.
+
+4. NO WARRANTY
+This software is provided "as is", without warranty of any kind, express
+or implied, including but not limited to the warranties of merchantability,
+fitness for a particular purpose, and noninfringement. In no event shall
+the author be liable for any claim, damages, or other liability arising
+from the use of this software.
+
+------------------------------------------------------------------------
+TÓM TẮT TIẾNG VIỆT (Dành cho người dùng tại Việt Nam)
+Bản quyền (c) 2026 Quach Van Chuong (vietlangpro.com). Bảo lưu mọi quyền.
+
+- ĐƯỢC PHÉP: Cá nhân và mục đích học tập/giáo dục được xem, chạy thử và
+  sử dụng hoàn toàn phi thương mại, miễn là giữ nguyên dòng ghi nhận tác giả
+  và đường dẫn https://vietlangpro.com.
+- KHÔNG ĐƯỢC PHÉP: Mọi hành vi sử dụng cho mục đích thương mại (kiếm tiền,
+  tích hợp vào web/app thu phí, bán lại), phân phối lại mã nguồn như sản
+  phẩm riêng, hoặc xóa thông tin bản quyền khi chưa có sự đồng ý bằng văn
+  bản từ tác giả.
+- LIÊN HỆ THƯƠNG MẠI: Vui lòng liên hệ qua https://vietlangpro.com.
